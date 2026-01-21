@@ -101,21 +101,251 @@ window.addEventListener('scroll', () => {
     });
 });
 
-// Feature cards hover effect enhancement
-document.querySelectorAll('.feature-card').forEach(card => {
-    card.addEventListener('mouseenter', () => {
-        card.style.transform = 'translateY(-10px) scale(1.02)';
-    });
-    
-    card.addEventListener('mouseleave', () => {
-        card.style.transform = 'translateY(0) scale(1)';
+// Project filtering
+const filterButtons = document.querySelectorAll('.filter-btn');
+const projectCards = document.querySelectorAll('.project-card');
+
+filterButtons.forEach(button => {
+    button.addEventListener('click', () => {
+        // Remove active class from all buttons
+        filterButtons.forEach(btn => btn.classList.remove('active'));
+        // Add active class to clicked button
+        button.classList.add('active');
+        
+        const filterValue = button.getAttribute('data-filter');
+        
+        projectCards.forEach(card => {
+            const category = card.getAttribute('data-category');
+            
+            if (filterValue === 'all' || category === filterValue) {
+                card.classList.remove('hidden');
+                card.style.animation = 'fadeIn 0.5s ease forwards';
+            } else {
+                card.classList.add('hidden');
+            }
+        });
     });
 });
 
-// Add loading animation to buttons
+// Contact form validation and submission
+const contactForm = document.getElementById('contactForm');
+
+if (contactForm) {
+    contactForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        // Clear previous errors
+        document.querySelectorAll('.form-error').forEach(error => error.textContent = '');
+        
+        // Get form values
+        const name = document.getElementById('name').value.trim();
+        const email = document.getElementById('email').value.trim();
+        const subject = document.getElementById('subject').value.trim();
+        const message = document.getElementById('message').value.trim();
+        
+        let isValid = true;
+        
+        // Validate name
+        if (name.length < 2) {
+            document.querySelector('#name + .form-error').textContent = 'Name must be at least 2 characters';
+            isValid = false;
+        }
+        
+        // Validate email
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(email)) {
+            document.querySelector('#email + .form-error').textContent = 'Please enter a valid email address';
+            isValid = false;
+        }
+        
+        // Validate subject
+        if (subject.length < 3) {
+            document.querySelector('#subject + .form-error').textContent = 'Subject must be at least 3 characters';
+            isValid = false;
+        }
+        
+        // Validate message
+        if (message.length < 10) {
+            document.querySelector('#message + .form-error').textContent = 'Message must be at least 10 characters';
+            isValid = false;
+        }
+        
+        if (isValid) {
+            // Show loading state
+            const submitButton = contactForm.querySelector('button[type="submit"]');
+            const originalText = submitButton.textContent;
+            submitButton.textContent = 'Sending...';
+            submitButton.disabled = true;
+            
+            // Simulate form submission (replace with actual API call)
+            setTimeout(() => {
+                const formStatus = document.querySelector('.form-status');
+                formStatus.className = 'form-status success';
+                formStatus.textContent = 'Message sent successfully! I\'ll get back to you soon.';
+                
+                // Reset form
+                contactForm.reset();
+                
+                // Reset button
+                submitButton.textContent = originalText;
+                submitButton.disabled = false;
+                
+                // Hide success message after 5 seconds
+                setTimeout(() => {
+                    formStatus.style.display = 'none';
+                }, 5000);
+            }, 1500);
+        }
+    });
+    
+    // Real-time validation
+    const inputs = contactForm.querySelectorAll('input, textarea');
+    inputs.forEach(input => {
+        input.addEventListener('blur', () => {
+            const errorElement = input.nextElementSibling;
+            
+            if (input.value.trim() === '') {
+                errorElement.textContent = 'This field is required';
+            } else {
+                errorElement.textContent = '';
+            }
+            
+            // Email specific validation
+            if (input.type === 'email' && input.value.trim() !== '') {
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!emailRegex.test(input.value)) {
+                    errorElement.textContent = 'Please enter a valid email address';
+                }
+            }
+        });
+        
+        input.addEventListener('focus', () => {
+            const errorElement = input.nextElementSibling;
+            errorElement.textContent = '';
+        });
+    });
+}
+
+// Add scroll progress indicator
+const createScrollProgress = () => {
+    const progressBar = document.createElement('div');
+    progressBar.className = 'scroll-progress';
+    document.body.appendChild(progressBar);
+    
+    window.addEventListener('scroll', () => {
+        const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+        const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const scrolled = (winScroll / height) * 100;
+        progressBar.style.width = scrolled + '%';
+    });
+};
+
+createScrollProgress();
+
+// Typing animation for hero title
+const typeWriter = (element, text, speed = 50) => {
+    if (!element) return;
+    
+    const originalText = text;
+    element.textContent = '';
+    let i = 0;
+    
+    const type = () => {
+        if (i < originalText.length) {
+            element.textContent += originalText.charAt(i);
+            i++;
+            setTimeout(type, speed);
+        }
+    };
+    
+    type();
+};
+
+// Initialize typing animation when page loads
+window.addEventListener('load', () => {
+    const titleMain = document.querySelector('.title-main');
+    if (titleMain) {
+        const originalText = titleMain.textContent;
+        titleMain.style.opacity = '1';
+        setTimeout(() => {
+            typeWriter(titleMain, originalText, 100);
+        }, 1000);
+    }
+});
+
+// Download CV functionality
+const downloadCVButton = document.querySelector('.download-cv');
+if (downloadCVButton) {
+    downloadCVButton.addEventListener('click', (e) => {
+        e.preventDefault();
+        
+        // Create a simple text CV (replace with actual PDF download)
+        const cvContent = `
+PORTFOLIO CV
+============
+
+Name: Your Name
+Title: Full Stack Developer & Designer
+Email: your.email@example.com
+Phone: +1 (555) 123-4567
+Location: City, Country
+
+EXPERIENCE
+----------
+Senior Full Stack Developer - Tech Company Inc. (2023 - Present)
+Full Stack Developer - Digital Solutions Ltd. (2021 - 2023)
+Frontend Developer - Startup Ventures (2019 - 2021)
+
+EDUCATION
+---------
+Bachelor's in Computer Science - University Name (2015 - 2019)
+
+SKILLS
+------
+Frontend: HTML5, CSS3, JavaScript, React, Vue.js, TypeScript, Tailwind CSS, SASS
+Backend: Node.js, Express, Python, Django, PostgreSQL, MongoDB, REST API, GraphQL
+Tools: Git, Docker, AWS, Figma, Webpack, Jest, CI/CD, Agile
+        `;
+        
+        const blob = new Blob([cvContent], { type: 'text/plain' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'CV_YourName.txt';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.URL.revokeObjectURL(url);
+        
+        // Show notification
+        const notification = document.createElement('div');
+        notification.style.cssText = `
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: linear-gradient(135deg, #6366f1, #ec4899);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            z-index: 10000;
+            animation: slideInUp 0.5s ease;
+        `;
+        notification.textContent = 'CV downloaded successfully!';
+        document.body.appendChild(notification);
+        
+        setTimeout(() => {
+            notification.style.animation = 'fadeOut 0.5s ease';
+            setTimeout(() => {
+                document.body.removeChild(notification);
+            }, 500);
+        }, 3000);
+    });
+}
+
+// Add ripple effect to buttons
 document.querySelectorAll('.btn').forEach(button => {
     button.addEventListener('click', function(e) {
-        // Create ripple effect
         const ripple = document.createElement('span');
         const rect = this.getBoundingClientRect();
         const size = Math.max(rect.height, rect.width);
@@ -143,6 +373,7 @@ const rippleCSS = `
     background: rgba(255, 255, 255, 0.3);
     transform: scale(0);
     animation: ripple 0.6s linear;
+    pointer-events: none;
 }
 
 @keyframes ripple {
@@ -151,168 +382,18 @@ const rippleCSS = `
         opacity: 0;
     }
 }
+
+@keyframes fadeOut {
+    to {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+}
 `;
 
 const style = document.createElement('style');
 style.textContent = rippleCSS;
 document.head.appendChild(style);
-
-// Typing animation for hero title
-const typeWriter = (element, text, speed = 50) => {
-    element.textContent = '';
-    let i = 0;
-    
-    const type = () => {
-        if (i < text.length) {
-            element.textContent += text.charAt(i);
-            i++;
-            setTimeout(type, speed);
-        }
-    };
-    
-    type();
-};
-
-// Initialize typing animation when page loads
-window.addEventListener('load', () => {
-    const titleMain = document.querySelector('.title-main');
-    if (titleMain) {
-        const originalText = titleMain.textContent;
-        titleMain.style.opacity = '1';
-        // Delay the typing animation slightly
-        setTimeout(() => {
-            typeWriter(titleMain, originalText, 100);
-        }, 1000);
-    }
-});
-
-// Add scroll progress indicator
-const createScrollProgress = () => {
-    const progressBar = document.createElement('div');
-    progressBar.style.cssText = `
-        position: fixed;
-        top: 70px;
-        left: 0;
-        width: 0%;
-        height: 3px;
-        background: linear-gradient(90deg, #6366f1, #ec4899);
-        z-index: 1000;
-        transition: width 0.1s ease;
-    `;
-    document.body.appendChild(progressBar);
-    
-    window.addEventListener('scroll', () => {
-        const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
-        const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-        const scrolled = (winScroll / height) * 100;
-        progressBar.style.width = scrolled + '%';
-    });
-};
-
-createScrollProgress();
-
-// Add floating action button for quick access to website
-const createFloatingButton = () => {
-    const fab = document.createElement('a');
-    fab.href = 'https://sidewide.netlify.app';
-    fab.target = '_blank';
-    fab.innerHTML = '<i class="fas fa-external-link-alt"></i>';
-    fab.style.cssText = `
-        position: fixed;
-        bottom: 30px;
-        right: 30px;
-        width: 60px;
-        height: 60px;
-        background: linear-gradient(135deg, #6366f1, #ec4899);
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: white;
-        text-decoration: none;
-        font-size: 1.2rem;
-        box-shadow: 0 8px 25px rgba(99, 102, 241, 0.3);
-        z-index: 1000;
-        transition: all 0.3s ease;
-        transform: scale(0);
-    `;
-    
-    document.body.appendChild(fab);
-    
-    // Show FAB after scrolling down
-    window.addEventListener('scroll', () => {
-        if (window.scrollY > 300) {
-            fab.style.transform = 'scale(1)';
-        } else {
-            fab.style.transform = 'scale(0)';
-        }
-    });
-    
-    // Add hover effect
-    fab.addEventListener('mouseenter', () => {
-        fab.style.transform = 'scale(1.1)';
-        fab.style.boxShadow = '0 12px 35px rgba(99, 102, 241, 0.4)';
-    });
-    
-    fab.addEventListener('mouseleave', () => {
-        fab.style.transform = 'scale(1)';
-        fab.style.boxShadow = '0 8px 25px rgba(99, 102, 241, 0.3)';
-    });
-};
-
-createFloatingButton();
-
-// Add cursor trail effect
-const createCursorTrail = () => {
-    const trail = [];
-    const trailLength = 10;
-    
-    for (let i = 0; i < trailLength; i++) {
-        const dot = document.createElement('div');
-        dot.style.cssText = `
-            position: fixed;
-            width: ${12 - i}px;
-            height: ${12 - i}px;
-            background: rgba(99, 102, 241, ${0.8 - i * 0.08});
-            border-radius: 50%;
-            pointer-events: none;
-            z-index: 9999;
-            transition: all 0.1s ease;
-            transform: translate(-50%, -50%);
-        `;
-        document.body.appendChild(dot);
-        trail.push(dot);
-    }
-    
-    let mouseX = 0, mouseY = 0;
-    
-    document.addEventListener('mousemove', (e) => {
-        mouseX = e.clientX;
-        mouseY = e.clientY;
-    });
-    
-    const animateTrail = () => {
-        let x = mouseX, y = mouseY;
-        
-        trail.forEach((dot, index) => {
-            dot.style.left = x + 'px';
-            dot.style.top = y + 'px';
-            
-            const nextDot = trail[index + 1] || trail[0];
-            x += (nextDot.offsetLeft - dot.offsetLeft) * 0.3;
-            y += (nextDot.offsetTop - dot.offsetTop) * 0.3;
-        });
-        
-        requestAnimationFrame(animateTrail);
-    };
-    
-    animateTrail();
-};
-
-// Enable cursor trail on desktop only
-if (window.innerWidth > 768) {
-    createCursorTrail();
-}
 
 // Performance optimization: Debounce scroll events
 const debounce = (func, wait) => {
@@ -327,43 +408,130 @@ const debounce = (func, wait) => {
     };
 };
 
-// Apply debouncing to scroll-heavy functions
-const debouncedScrollHandler = debounce(() => {
-    // Scroll-dependent animations here
-}, 10);
+// Active navigation link highlighting
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('.nav-link');
 
-window.addEventListener('scroll', debouncedScrollHandler);
-
-// Add easter egg - Konami code
-let konamiCode = [];
-const konami = [38, 38, 40, 40, 37, 39, 37, 39, 66, 65]; // Up Up Down Down Left Right Left Right B A
-
-document.addEventListener('keydown', (e) => {
-    konamiCode.push(e.keyCode);
-    if (konamiCode.length > konami.length) {
-        konamiCode.shift();
-    }
+const highlightNavigation = () => {
+    const scrollY = window.pageYOffset;
     
-    if (konamiCode.join(',') === konami.join(',')) {
-        // Easter egg activated
-        document.body.style.animation = 'rainbow 2s infinite';
-        const style = document.createElement('style');
-        style.textContent = `
-            @keyframes rainbow {
-                0% { filter: hue-rotate(0deg); }
-                100% { filter: hue-rotate(360deg); }
+    sections.forEach(section => {
+        const sectionHeight = section.offsetHeight;
+        const sectionTop = section.offsetTop - 100;
+        const sectionId = section.getAttribute('id');
+        
+        if (scrollY > sectionTop && scrollY <= sectionTop + sectionHeight) {
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === `#${sectionId}`) {
+                    link.classList.add('active');
+                }
+            });
+        }
+    });
+};
+
+window.addEventListener('scroll', debounce(highlightNavigation, 10));
+
+// Add active class styling
+const navLinkStyle = document.createElement('style');
+navLinkStyle.textContent = `
+.nav-link.active {
+    color: #6366f1;
+}
+
+.nav-link.active::after {
+    width: 100%;
+}
+`;
+document.head.appendChild(navLinkStyle);
+
+// Lazy loading for project images (if using real images)
+const lazyLoadImages = () => {
+    const images = document.querySelectorAll('img[data-src]');
+    
+    const imageObserver = new IntersectionObserver((entries, observer) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const img = entry.target;
+                img.src = img.dataset.src;
+                img.removeAttribute('data-src');
+                observer.unobserve(img);
             }
-        `;
-        document.head.appendChild(style);
-        
-        setTimeout(() => {
-            document.body.style.animation = '';
-            style.remove();
-        }, 10000);
-        
-        konamiCode = [];
+        });
+    });
+    
+    images.forEach(img => imageObserver.observe(img));
+};
+
+lazyLoadImages();
+
+// Add keyboard navigation support
+document.addEventListener('keydown', (e) => {
+    // ESC key closes mobile menu
+    if (e.key === 'Escape' && navMenu.classList.contains('active')) {
+        hamburger.classList.remove('active');
+        navMenu.classList.remove('active');
     }
 });
 
-console.log('🚀 SIDEWIDE landing page loaded successfully!');
-console.log('✨ Try the Konami code for a surprise!');
+// Smooth reveal animations for elements
+const revealElements = document.querySelectorAll('.skill-category, .project-card, .timeline-item');
+const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            entry.target.style.opacity = '1';
+            entry.target.style.transform = 'translateY(0)';
+        }
+    });
+}, { threshold: 0.1 });
+
+revealElements.forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(30px)';
+    el.style.transition = 'all 0.6s ease';
+    revealObserver.observe(el);
+});
+
+// Add cursor effect for desktop
+if (window.innerWidth > 768) {
+    const cursor = document.createElement('div');
+    cursor.style.cssText = `
+        position: fixed;
+        width: 20px;
+        height: 20px;
+        border: 2px solid #6366f1;
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 9999;
+        transition: all 0.1s ease;
+        transform: translate(-50%, -50%);
+    `;
+    document.body.appendChild(cursor);
+    
+    document.addEventListener('mousemove', (e) => {
+        cursor.style.left = e.clientX + 'px';
+        cursor.style.top = e.clientY + 'px';
+    });
+    
+    // Enlarge cursor on interactive elements
+    const interactiveElements = document.querySelectorAll('a, button, .project-card, .skill-tag');
+    interactiveElements.forEach(el => {
+        el.addEventListener('mouseenter', () => {
+            cursor.style.width = '40px';
+            cursor.style.height = '40px';
+            cursor.style.background = 'rgba(99, 102, 241, 0.1)';
+        });
+        
+        el.addEventListener('mouseleave', () => {
+            cursor.style.width = '20px';
+            cursor.style.height = '20px';
+            cursor.style.background = 'transparent';
+        });
+    });
+}
+
+// Console message
+console.log('%c👋 Welcome to my portfolio!', 'font-size: 20px; font-weight: bold; color: #6366f1;');
+console.log('%cInterested in the code? Check out the repository!', 'font-size: 14px; color: #6b7280;');
+console.log('%cBuilt with HTML, CSS, and JavaScript', 'font-size: 12px; color: #9ca3af;');
